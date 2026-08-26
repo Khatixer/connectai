@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shared Recipe — ConnectAI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet"/>
+  <style>
+    body { background-color: #0b0e11; color: #e1e2e7; font-family: 'Inter', sans-serif; }
+    .retro-border { border: 1px solid #00FF7F; }
+    .glow-text { text-shadow: 0 0 10px rgba(0,228,113,0.5); }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0b0e11; }
+    ::-webkit-scrollbar-thumb { background: #323538; }
+    ::-webkit-scrollbar-thumb:hover { background: #00FF7F; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <nav class="w-full flex justify-between items-center px-6 h-16 bg-[#111417] border-b-2 border-[#00FF7F] shadow-[0_0_12px_rgba(0,255,127,0.3)]">
+    <div class="flex items-center gap-2">
+      <span class="material-symbols-outlined text-[#00FF7F]" style="font-variation-settings: 'FILL' 1;">bolt</span>
+      <span class="font-['Space_Grotesk'] text-xl text-[#00FF7F] tracking-tighter uppercase glow-text">ConnectAI</span>
+    </div>
+    <a href="/" class="text-sm text-[#b9cbb8] hover:text-[#00FF7F] transition-colors">← Home</a>
+  </nav>
+
+  <main class="flex-grow max-w-4xl mx-auto w-full px-6 pt-16 pb-24" id="app">
+    <div class="flex flex-col items-center justify-center py-32 text-[#b9cbb8] animate-pulse">
+      <span class="material-symbols-outlined text-4xl mb-4">hourglass_empty</span>
+      <p class="font-['JetBrains_Mono'] uppercase tracking-widest text-xs">Decrypting Recipe...</p>
+    </div>
+  </main>
+
+  <script>
+    (async () => {
+      const token = window.location.pathname.split('/').pop();
+      const app = document.getElementById('app');
+
+      try {
+        const r = await fetch(`/api/share/${token}`);
+        if (!r.ok) throw new Error('not found');
+        const recipe = await r.json();
+
+        const names = Array.isArray(recipe.connector_names) ? recipe.connector_names : [recipe.connector_names];
+        const pipeline = names.map((n, i) =>
+          `<span class="bg-[#1d2023] border border-[#00FF7F] text-[#00FF7F] font-['JetBrains_Mono'] text-xs px-3 py-1 uppercase">${n}</span>${i < names.length - 1 ? '<span class="material-symbols-outlined text-[#b9cbb8] text-sm">arrow_forward</span>' : ''}`
+        ).join('');
+
+        app.innerHTML = `
+          <div class="inline-flex items-center gap-2 px-3 py-1 border border-[#00FF7F] bg-[#1A2026] mb-6">
+            <span class="material-symbols-outlined text-[14px] text-[#00FF7F]">link</span>
+            <span class="font-['JetBrains_Mono'] text-xs text-[#00FF7F] uppercase tracking-wider">Shared Integration Recipe</span>
+          </div>
+          <h1 class="font-['Space_Grotesk'] text-4xl font-bold mb-2">API Integration Sequence</h1>
+          <p class="text-[#b9cbb8] text-sm mb-8">Shared via ConnectAI Network · ${recipe.created_at}</p>
+          
+          <div class="flex items-center flex-wrap gap-3 mb-10 p-6 border border-dashed border-[#00FF7F]/50 bg-[#1A2026]/50">
+            ${pipeline}
+          </div>
+
+          <div class="retro-border bg-[#1A2026] flex flex-col shadow-[0_4px_24px_rgba(0,0,0,0.5)]">
+            <div class="flex justify-between items-center px-4 py-3 bg-[#323538] border-b border-[#00FF7F]/30">
+              <span class="font-['JetBrains_Mono'] text-xs uppercase text-[#00FF7F]">Recipe Output</span>
+              <button onclick="copyOutput()" class="text-xs uppercase font-['JetBrains_Mono'] border border-[#00FF7F] text-[#00FF7F] hover:bg-[#00FF7F] hover:text-[#0b0e11] px-3 py-1 transition-colors">Copy</button>
+            </div>
+            <div class="p-6 overflow-auto bg-[#0b0e11]">
+              <pre id="recipeContent" class="font-['JetBrains_Mono'] text-xs text-[#00FF7F] whitespace-pre-wrap">${recipe.output.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</pre>
+            </div>
+          </div>
+        `;
+      } catch {
+        app.innerHTML = `
+          <div class="flex flex-col items-center text-center py-20">
+            <span class="material-symbols-outlined text-6xl text-[#3b4b3c] mb-6">link_off</span>
+            <h2 class="font-['Space_Grotesk'] text-2xl font-bold mb-2">Recipe Terminated</h2>
+            <p class="text-[#b9cbb8] text-sm mb-8">This data sequence has expired or was removed from the network.</p>
+            <a href="/" class="bg-[#0b0e11] text-[#00FF7F] border-2 border-[#00FF7F] px-6 py-3 font-['JetBrains_Mono'] text-xs uppercase font-bold hover:bg-[#00FF7F] hover:text-[#0b0e11] transition-colors shadow-[0_0_12px_rgba(0,255,127,0.3)]">Return to Terminal</a>
+          </div>
+        `;
+      }
+    })();
+
+    function copyOutput() {
+      const el = document.getElementById('recipeContent');
+      if (el) navigator.clipboard.writeText(el.textContent).catch(() => {});
+    }
+  </script>
+</body>
+</html>

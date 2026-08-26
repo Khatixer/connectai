@@ -1,0 +1,10 @@
+[
+  { "id": "petstore",  "name": "PetStore",     "description": "The classic OpenAPI example — manage a pet store's inventory.",         "category": "Demo"     },
+  { "id": "stripe",    "name": "Stripe",        "description": "Accept payments, manage customers, subscriptions and invoices.",         "category": "Finance"  },
+  { "id": "slack",     "name": "Slack",         "description": "Send messages, manage channels and react to workspace events.",          "category": "Comms"    },
+  { "id": "github",    "name": "GitHub",        "description": "Manage repositories, issues, pull requests and CI workflows.",           "category": "DevTools" },
+  { "id": "twilio",    "name": "Twilio",        "description": "Send SMS, voice calls and verify phone numbers globally.",               "category": "Comms"    },
+  { "id": "openai",    "name": "OpenAI",        "description": "Access GPT models, embeddings, images and audio generation.",            "category": "AI"       },
+  { "id": "notion",    "name": "Notion",        "description": "Read and write pages, databases and blocks in Notion workspaces.",       "category": "Productivity" },
+  { "id": "shopify",   "name": "Shopify",       "description": "Manage products, orders, customers and fulfilment for e-commerce.",      "category": "Commerce" }
+]

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>ConnectAI - Turn any API spec into production-ready code</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary-fixed-dim": "#00e471",
+            "surface-container-highest": "#323538",
+            "on-background": "#e1e2e7",
+            "on-surface": "#e1e2e7",
+            "on-surface-variant": "#b9cbb8",
+            "surface-container-low": "#191c1f",
+            "surface-container-lowest": "#0b0e11",
+            "surface-container-high": "#272a2e",
+            "surface-container": "#1d2023",
+            "surface": "#111417",
+            "outline-variant": "#3b4b3c",
+            "primary-container": "#00ff7f"
+          },
+          fontFamily: {
+            "body-md": ["Inter", "sans-serif"],
+            "headline-lg-mobile": ["Space Grotesk", "sans-serif"],
+            "headline-xl": ["Space Grotesk", "sans-serif"],
+            "label-sm": ["JetBrains Mono", "monospace"],
+            "headline-lg": ["Space Grotesk", "sans-serif"]
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #0b0e11; color: #e1e2e7; }
+    .retro-brutal-border { border: 1px solid #00FF7F; border-radius: 0; }
+    .retro-brutal-card {
+      background: linear-gradient(180deg, #1A2026 0%, #0b0e11 100%);
+      border: 1px solid #00FF7F;
+      border-radius: 0;
+      transition: all 0.2s ease-in-out;
+    }
+    .retro-brutal-card:hover {
+      border-width: 2px;
+      box-shadow: 0 0 12px #00FF7F;
+      transform: translateY(-2px);
+    }
+    .retro-brutal-btn {
+      background-color: #0b0e11;
+      color: #00FF7F;
+      border: 2px solid #00FF7F;
+      border-radius: 0;
+      text-transform: uppercase;
+      transition: all 0.2s ease;
+    }
+    .retro-brutal-btn:hover {
+      background-color: #00FF7F;
+      color: #0b0e11;
+      box-shadow: 0 0 16px rgba(0, 255, 127, 0.6);
+    }
+    .glow-text { text-shadow: 0 0 10px rgba(0, 228, 113, 0.5); }
+    .stat-divider { border-right: 1px solid rgba(0, 255, 127, 0.2); }
+    @media (max-width: 768px) {
+      .stat-divider { border-right: none; border-bottom: 1px solid rgba(0, 255, 127, 0.2); }
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col font-body-md text-body-md">
+  <header class="fixed top-0 w-full z-50 flex justify-between items-center px-6 h-16 bg-[#111417] border-b-2 border-primary-fixed-dim shadow-[0_0_12px_rgba(0,228,113,0.3)]">
+    <div class="flex items-center gap-2">
+      <span class="material-symbols-outlined text-primary-fixed-dim" style="font-variation-settings: 'FILL' 1;">bolt</span>
+      <a class="font-headline-lg text-[24px] text-primary-fixed-dim tracking-tighter uppercase glow-text" href="/">ConnectAI</a>
+    </div>
+    <div class="flex items-center gap-4">
+      <a href="/login" class="retro-brutal-btn font-label-sm text-xs px-4 py-2 flex items-center gap-2">
+        Sign In <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-grow pt-24 pb-16">
+    <section class="max-w-7xl mx-auto px-6 pt-16 pb-20 flex flex-col items-center text-center">
+      <div class="inline-flex items-center gap-2 px-3 py-1 mb-8 retro-brutal-border bg-[#1A2026]">
+        <span class="material-symbols-outlined text-primary-fixed-dim text-[14px]">emoji_events</span>
+        <span class="font-label-sm text-xs text-primary-fixed-dim uppercase tracking-wider">Hackathon Edition</span>
+      </div>
+      <h1 class="font-headline-xl text-5xl md:text-6xl text-on-surface max-w-4xl mb-6">
+        Turn any API spec into <br/> <span class="text-primary-fixed-dim glow-text">production-ready code</span>
+      </h1>
+      <p class="font-body-md text-on-surface-variant max-w-2xl mb-10 text-lg">
+        Paste an OpenAPI specification and instantly stream a JS client, full documentation, and a Jest test suite — then wire multiple APIs together with AI-generated integration recipes.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4">
+        <a href="/login" class="retro-brutal-btn font-label-sm text-sm px-8 py-4 flex items-center justify-center gap-2 font-bold">
+          Get Started Free <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+        </a>
+        <a href="#features" class="border border-on-surface-variant text-on-surface hover:border-primary-fixed-dim hover:text-primary-fixed-dim font-label-sm text-sm px-8 py-4 uppercase transition-colors bg-[#1A2026] flex items-center justify-center">
+          See Features
+        </a>
+      </div>
+    </section>
+
+    <section class="max-w-7xl mx-auto px-6 py-12 border-y border-outline-variant/30">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="flex flex-col items-center text-center stat-divider pb-8 md:pb-0">
+          <span class="font-headline-xl text-5xl text-primary-fixed-dim font-bold mb-2 glow-text">3</span>
+          <span class="font-label-sm text-xs text-on-surface-variant uppercase">Artifacts per spec</span>
+        </div>
+        <div class="flex flex-col items-center text-center stat-divider pb-8 md:pb-0">
+          <span class="font-headline-xl text-5xl text-primary-fixed-dim font-bold mb-2 glow-text">N</span>
+          <span class="font-label-sm text-xs text-on-surface-variant uppercase">Connectors per recipe</span>
+        </div>
+        <div class="flex flex-col items-center text-center pb-8 md:pb-0">
+          <span class="font-headline-xl text-5xl text-primary-fixed-dim font-bold mb-2 glow-text">14</span>
+          <span class="font-label-sm text-xs text-on-surface-variant uppercase">AI-powered features</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="max-w-7xl mx-auto px-6 py-20">
+      <div class="text-center mb-16">
+        <h2 class="font-label-sm text-xs text-primary-fixed-dim uppercase tracking-widest mb-4">Everything You Need</h2>
+        <h3 class="font-headline-lg text-3xl md:text-4xl text-on-surface">Built for developers, powered by AI</h3>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="retro-brutal-card p-6 flex flex-col h-full">
+          <div class="w-10 h-10 mb-4 flex items-center justify-center bg-surface-container-high retro-brutal-border">
+            <span class="material-symbols-outlined text-primary-fixed-dim">bolt</span>
+          </div>
+          <h4 class="font-headline-lg-mobile text-xl text-on-surface mb-2">Instant Code Generation</h4>
+          <p class="font-body-md text-sm text-on-surface-variant flex-grow">Stream a complete fetch-based JS client, Markdown docs, and Jest tests from any OpenAPI spec in seconds.</p>
+        </div>
+        <div class="retro-brutal-card p-6 flex flex-col h-full">
+          <div class="w-10 h-10 mb-4 flex items-center justify-center bg-surface-container-high retro-brutal-border">
+            <span class="material-symbols-outlined text-primary-fixed-dim">link</span>
+          </div>
+          <h4 class="font-headline-lg-mobile text-xl text-on-surface mb-2">Integration Recipes</h4>
+          <p class="font-body-md text-sm text-on-surface-variant flex-grow">Wire N connectors together. The AI writes the glue code that chains your APIs into a real pipeline.</p>
+        </div>
+        <div class="retro-brutal-card p-6 flex flex-col h-full">
+          <div class="w-10 h-10 mb-4 flex items-center justify-center bg-surface-container-high retro-brutal-border">
+            <span class="material-symbols-outlined text-primary-fixed-dim">palette</span>
+          </div>
+          <h4 class="font-headline-lg-mobile text-xl text-on-surface mb-2">Visual Canvas</h4>
+          <p class="font-body-md text-sm text-on-surface-variant flex-grow">Connect API pipeline components and inspect your integration schema before generating.</p>
+        </div>
+        <div class="retro-brutal-card p-6 flex flex-col h-full">
+          <div class="w-10 h-10 mb-4 flex items-center justify-center bg-surface-container-high retro-brutal-border">
+            <span class="material-symbols-outlined text-primary-fixed-dim">search</span>
+          </div>
+          <h4 class="font-headline-lg-mobile text-xl text-on-surface mb-2">API Diff Detector</h4>
+          <p class="font-body-md text-sm text-on-surface-variant flex-grow">Compare two OpenAPI spec versions to detect breaking changes, additions, and deprecations.</p>
+        </div>
+        <div class="retro-brutal-card p-6 flex flex-col h-full">
+          <div class="w-10 h-10 mb-4 flex items-center justify-center bg-surface-container-high retro-brutal-border">
+            <span class="material-symbols-outlined text-primary-fixed-dim">monitor_heart</span>
+          </div>
+          <h4 class="font-headline-lg-mobile text-xl text-on-surface mb-2">Live Health Dashboard</h4>
+          <p class="font-body-md text-sm text-on-surface-variant flex-grow">Ping connector server URLs in real time to monitor latency and HTTP availability.</p>
+        </div>
+        <div class="retro-brutal-card p-6 flex flex-col h-full">
+          <div class="w-10 h-10 mb-4 flex items-center justify-center bg-surface-container-high retro-brutal-border">
+            <span class="material-symbols-outlined text-primary-fixed-dim">play_arrow</span>
+          </div>
+          <h4 class="font-headline-lg-mobile text-xl text-on-surface mb-2">AI Mock Runner</h4>
+          <p class="font-body-md text-sm text-on-surface-variant flex-grow">Dry-run integration recipes with simulated mock payloads without executing unvetted code.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="max-w-7xl mx-auto px-6 py-12">
+      <div class="retro-brutal-border bg-[#1A2026] p-12 text-center flex flex-col items-center relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-1 bg-primary-fixed-dim"></div>
+        <h2 class="font-headline-lg text-3xl text-on-surface mb-4 relative z-10">Ready to connect your APIs?</h2>
+        <p class="font-body-md text-on-surface-variant mb-8 max-w-lg relative z-10">Sign in and start generating in under 60 seconds.</p>
+        <a href="/login" class="retro-brutal-btn font-label-sm text-sm px-8 py-4 flex items-center justify-center gap-2 relative z-10 shadow-[0_0_15px_rgba(0,255,127,0.3)] font-bold">
+          Launch ConnectAI <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="w-full py-6 px-6 flex flex-col md:flex-row justify-between items-center bg-[#0b0e11] border-t-2 border-primary-fixed-dim">
+    <div class="flex items-center gap-2 mb-4 md:mb-0">
+      <span class="material-symbols-outlined text-primary-fixed-dim" style="font-variation-settings: 'FILL' 1;">bolt</span>
+      <span class="font-headline-lg text-lg text-primary-fixed-dim uppercase">ConnectAI</span>
+    </div>
+    <div class="font-label-sm text-xs text-on-surface-variant text-center md:text-left">
+      © 2026 CONNECTAI // BUILT FOR DEVELOPERS
+    </div>
+  </footer>
+</body>
+</html>

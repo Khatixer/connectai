@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — ConnectAI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet"/>
+  <style>
+    body { background-color: #0b0e11; color: #e1e2e7; font-family: 'Inter', sans-serif; }
+    .retro-card { background: linear-gradient(180deg, #1A2026 0%, #0b0e11 100%); border: 1px solid #00FF7F; }
+    .retro-input { background: #0b0e11; border: 1px solid #3b4b3c; color: #e1e2e7; outline: none; transition: border-color 0.2s; }
+    .retro-input:focus { border-color: #00FF7F; box-shadow: 0 0 8px rgba(0,255,127,0.2); }
+    .retro-btn { background: #0b0e11; color: #00FF7F; border: 2px solid #00FF7F; text-transform: uppercase; font-family: 'JetBrains Mono', monospace; font-weight: 700; transition: all 0.2s; }
+    .retro-btn:hover { background: #00FF7F; color: #0b0e11; box-shadow: 0 0 16px rgba(0,255,127,0.6); }
+    .glow-text { text-shadow: 0 0 10px rgba(0,228,113,0.5); }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4IiBoZWlnaHQ9IjgiPgo8cmVjdCB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjMGIwZTExIj48L3JlY3Q+CjxwYXRoIGQ9Ik0wIDBMOCA4Wk04IDBMMCA4WiIgc3Ryb2tlPSIjMDBGRjdGIiBzdHJva2Utb3BhY2l0eT0iMC4wNSIgc3Ryb2tlLXdpZHRoPSIxIj48L3BhdGg+Cjwvc3ZnPg==')]">
+  
+  <div class="retro-card w-full max-w-md p-10 flex flex-col items-center">
+    <div class="flex items-center gap-2 mb-2">
+      <span class="material-symbols-outlined text-[#00FF7F]" style="font-variation-settings: 'FILL' 1;">bolt</span>
+      <h1 class="font-['Space_Grotesk'] text-2xl text-[#00FF7F] font-bold uppercase glow-text">ConnectAI</h1>
+    </div>
+    <p class="text-[#b9cbb8] text-sm mb-8 text-center">Sign in to your workspace</p>
+
+    <div id="errorMsg" class="hidden w-full bg-red-900/20 border border-red-500/50 text-red-400 p-3 mb-6 text-sm text-center"></div>
+
+    <form id="loginForm" class="w-full flex flex-col gap-4">
+      <div class="flex flex-col gap-1.5">
+        <label for="username" class="text-xs font-bold text-[#b9cbb8] uppercase tracking-wider">Username</label>
+        <input type="text" id="username" name="username" class="retro-input p-3 text-sm w-full" placeholder="Enter your username" required />
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label for="password" class="text-xs font-bold text-[#b9cbb8] uppercase tracking-wider">Password</label>
+        <input type="password" id="password" name="password" class="retro-input p-3 text-sm w-full" placeholder="Enter your password" required />
+      </div>
+      <button type="submit" class="retro-btn w-full p-4 mt-4 flex items-center justify-center gap-2">
+        Initialize Session <span class="material-symbols-outlined text-[18px]">login</span>
+      </button>
+    </form>
+
+    <a href="/" class="mt-8 text-xs text-[#b9cbb8] hover:text-[#00FF7F] transition-colors">← Back to terminal</a>
+  </div>
+
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errorEl = document.getElementById('errorMsg');
+      errorEl.classList.add('hidden');
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            username: document.getElementById('username').value, 
+            password: document.getElementById('password').value 
+          }),
+        });
+        if (res.ok) window.location.href = '/app';
+        else {
+          const data = await res.json();
+          errorEl.textContent = data.error || 'Access denied.';
+          errorEl.classList.remove('hidden');
+        }
+      } catch {
+        errorEl.textContent = 'Network offline.';
+        errorEl.classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>

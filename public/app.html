@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>ConnectAI - Workspace</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary-fixed-dim": "#00e471",
+            "surface-container-highest": "#323538",
+            "on-background": "#e1e2e7",
+            "on-surface": "#e1e2e7",
+            "on-surface-variant": "#b9cbb8",
+            "surface-container-low": "#191c1f",
+            "surface-container-lowest": "#0b0e11",
+            "surface-container-high": "#272a2e",
+            "surface-container": "#1d2023",
+            "surface": "#111417",
+            "outline-variant": "#3b4b3c",
+            "primary-container": "#00ff7f",
+            "error": "#ffb4ab"
+          },
+          fontFamily: {
+            "body-md": ["Inter", "sans-serif"],
+            "headline-lg-mobile": ["Space Grotesk", "sans-serif"],
+            "headline-xl": ["Space Grotesk", "sans-serif"],
+            "label-sm": ["JetBrains Mono", "monospace"],
+            "headline-lg": ["Space Grotesk", "sans-serif"]
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #0b0e11; color: #e1e2e7; }
+    .brutalist-card {
+      background-color: #111417;
+      border: 1px solid #00e471;
+      border-radius: 0px;
+      transition: all 0.2s ease-in-out;
+    }
+    .brutalist-card:hover {
+      border-width: 2px;
+      box-shadow: 0px 0px 12px rgba(0, 228, 113, 0.6);
+      transform: translateY(-2px);
+    }
+    .brutalist-button {
+      background-color: #0b0e11;
+      border: 2px solid #00e471;
+      border-radius: 0px;
+      color: #00e471;
+      transition: all 0.2s ease-in-out;
+      font-family: 'JetBrains Mono', monospace;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    .brutalist-button:hover:not(:disabled) {
+      background-color: #00e471;
+      color: #0b0e11;
+      box-shadow: 0px 0px 12px rgba(0, 228, 113, 0.6);
+    }
+    .brutalist-button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .neon-text {
+      color: #00e471;
+      text-shadow: 0 0 8px rgba(0, 228, 113, 0.4);
+    }
+    .grid-bg {
+      background-image: 
+        linear-gradient(rgba(0, 228, 113, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 228, 113, 0.05) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0b0e11; }
+    ::-webkit-scrollbar-thumb { background: #323538; border-radius: 0px; }
+    ::-webkit-scrollbar-thumb:hover { background: #00e471; }
+  </style>
+</head>
+<body x-data="appData()" class="min-h-screen grid-bg overflow-x-hidden flex flex-col">
+  <!-- Top Navigation Bar -->
+  <nav class="fixed top-0 w-full z-50 flex justify-between items-center px-6 h-16 bg-[#111417] border-b-2 border-primary-fixed-dim shadow-[0_0_12px_rgba(0,228,113,0.3)]">
+    <div class="flex items-center gap-6">
+      <div class="font-headline-lg text-2xl text-primary-fixed-dim tracking-tighter uppercase flex items-center gap-2">
+        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">bolt</span>
+        ConnectAI
+      </div>
+      <div class="hidden md:flex items-center gap-6 ml-6">
+        <button @click="tab = 'home'" :class="tab === 'home' ? 'text-primary-fixed-dim border-b-2 border-primary-fixed-dim pb-1 font-bold' : 'text-on-surface-variant hover:text-primary-fixed-dim'" class="font-label-sm text-xs uppercase flex items-center gap-1.5 transition-colors">
+          <span class="material-symbols-outlined text-[18px]">home</span> Home
+        </button>
+        <button @click="tab = 'generate'" :class="tab === 'generate' ? 'text-primary-fixed-dim border-b-2 border-primary-fixed-dim pb-1 font-bold' : 'text-on-surface-variant hover:text-primary-fixed-dim'" class="font-label-sm text-xs uppercase flex items-center gap-1.5 transition-colors">
+          <span class="material-symbols-outlined text-[18px]">bolt</span> Generate
+        </button>
+        <button @click="tab = 'connectors'" :class="tab === 'connectors' ? 'text-primary-fixed-dim border-b-2 border-primary-fixed-dim pb-1 font-bold' : 'text-on-surface-variant hover:text-primary-fixed-dim'" class="font-label-sm text-xs uppercase flex items-center gap-1.5 transition-colors">
+          <span class="material-symbols-outlined text-[18px]">electrical_services</span> Connectors
+        </button>
+        <button @click="tab = 'recipes'" :class="tab === 'recipes' ? 'text-primary-fixed-dim border-b-2 border-primary-fixed-dim pb-1 font-bold' : 'text-on-surface-variant hover:text-primary-fixed-dim'" class="font-label-sm text-xs uppercase flex items-center gap-1.5 transition-colors">
+          <span class="material-symbols-outlined text-[18px]">link</span> Recipes
+        </button>
+        <button @click="tab = 'diff'" :class="tab === 'diff' ? 'text-primary-fixed-dim border-b-2 border-primary-fixed-dim pb-1 font-bold' : 'text-on-surface-variant hover:text-primary-fixed-dim'" class="font-label-sm text-xs uppercase flex items-center gap-1.5 transition-colors">
+          <span class="material-symbols-outlined text-[18px]">compare</span> Diff
+        </button>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <div class="flex items-center gap-2 px-3 py-1.5 border border-outline-variant bg-[#1d2023]">
+        <span class="material-symbols-outlined text-[16px] text-primary-fixed-dim">person</span>
+        <span class="font-label-sm text-xs text-on-surface">Admin</span>
+      </div>
+      <button @click="logout()" class="font-label-sm text-xs text-on-surface-variant hover:text-error transition-colors uppercase">
+        Sign out
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Canvas Container -->
+  <main class="max-w-7xl mx-auto px-6 pt-24 pb-20 flex-grow w-full">
+
+    <!-- ==================== TAB 1: HOME DASHBOARD ==================== -->
+    <div x-show="tab === 'home'" class="flex flex-col gap-10">
+      <section class="brutalist-card p-8 md:p-10 relative overflow-hidden flex flex-col md:flex-row gap-8 justify-between items-center">
+        <div class="relative z-10 flex flex-col gap-4 max-w-xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 border border-primary-fixed-dim bg-[#0b0e11] w-fit">
+            <span class="material-symbols-outlined text-[14px] text-primary-fixed-dim">emoji_events</span>
+            <span class="font-label-sm text-xs text-primary-fixed-dim uppercase tracking-wider">Hackathon Edition • 14 AI Features</span>
+          </div>
+          <h1 class="font-headline-xl text-4xl md:text-5xl text-on-surface leading-tight">
+            Smart API Integration, <br/>
+            <span class="neon-text">generated in seconds.</span>
+          </h1>
+          <p class="font-body-md text-sm text-on-surface-variant">
+            Paste an OpenAPI spec. Stream client code, docs, and tests — then wire N APIs into AI-generated integration pipelines.
+          </p>
+          <div class="flex flex-wrap gap-4 mt-2">
+            <button @click="tab = 'generate'" class="brutalist-button px-6 py-3 flex items-center gap-2 text-xs">
+              <span class="material-symbols-outlined text-[18px]">bolt</span> Start Generating
+            </button>
+            <button @click="tab = 'connectors'" class="px-6 py-3 border border-outline-variant bg-[#111417] hover:border-primary-fixed-dim hover:text-primary-fixed-dim text-on-surface font-label-sm text-xs uppercase transition-all flex items-center gap-2">
+              <span class="material-symbols-outlined text-[18px]">electrical_services</span> Connectors
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="brutalist-card p-6 flex flex-col items-center justify-center gap-1">
+          <span class="font-headline-xl text-4xl text-primary-fixed-dim" x-text="connectors.length || 0"></span>
+          <span class="font-label-sm text-xs text-on-surface-variant uppercase">Connectors</span>
+        </div>
+        <div class="brutalist-card p-6 flex flex-col items-center justify-center gap-1">
+          <span class="font-headline-xl text-4xl text-primary-fixed-dim" x-text="recipes.length || 0"></span>
+          <span class="font-label-sm text-xs text-on-surface-variant uppercase">Recipes</span>
+        </div>
+        <div class="brutalist-card p-6 flex flex-col items-center justify-center gap-1 border-primary-fixed-dim border-2 bg-[#1d2023]">
+          <span class="font-headline-xl text-4xl text-primary-fixed-dim">3</span>
+          <span class="font-label-sm text-xs text-primary-fixed-dim uppercase">Artifacts / Spec</span>
+        </div>
+        <div class="brutalist-card p-6 flex flex-col items-center justify-center gap-1">
+          <span class="font-headline-xl text-4xl text-primary-fixed-dim">14</span>
+          <span class="font-label-sm text-xs text-on-surface-variant uppercase">AI Features</span>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <div class="flex items-center justify-between border-b border-outline-variant pb-3">
+          <h2 class="font-headline-lg text-2xl text-on-surface flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary-fixed-dim">monitor_heart</span> API Health Dashboard
+          </h2>
+          <button @click="loadHealth()" class="px-4 py-1.5 border border-outline-variant hover:border-primary-fixed-dim text-on-surface-variant font-label-sm text-xs uppercase flex items-center gap-1.5 bg-[#111417]">
+            <span class="material-symbols-outlined text-[16px]">refresh</span> Refresh
+          </button>
+        </div>
+        <div class="brutalist-card p-6 border-outline-variant bg-[#0b0e11]">
+          <p class="font-body-md text-sm text-on-surface-variant text-center">
+            Save connectors with server URLs to automatically monitor live endpoint health.
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 2: GENERATE ARTIFACTS ==================== -->
+    <div x-show="tab === 'generate'" class="flex flex-col gap-6">
+      <header class="flex flex-col gap-1">
+        <h1 class="font-headline-xl text-3xl text-on-surface">Generate Artifacts</h1>
+        <p class="text-on-surface-variant text-sm">Paste an OpenAPI spec and stream client code, docs, or Jest tests.</p>
+      </header>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <input x-model="fetchUrl" class="flex-grow bg-[#191c1f] border-b-2 border-primary-fixed-dim text-on-surface p-3 font-label-sm text-xs focus:outline-none focus:bg-[#1d2023]" placeholder="Or fetch spec from URL (e.g. https://api.example.com/openapi.json)" type="text"/>
+        <button @click="fetchSpecFromUrl()" class="brutalist-button px-6 py-3 text-xs flex items-center justify-center gap-2">
+          Fetch Spec
+        </button>
+      </div>
+
+      <div x-show="generateError" x-text="generateError" class="bg-red-900/20 border border-red-500/50 text-red-400 p-3 mb-4 text-sm font-mono w-full"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 min-h-[520px]">
+        <!-- Spec Input Pane -->
+        <div class="brutalist-card flex flex-col bg-[#1A2026]">
+          <div class="flex justify-between items-center px-4 py-2 border-b border-primary-fixed-dim/30 bg-[#323538]">
+            <span class="font-label-sm text-xs text-primary-fixed-dim uppercase flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px]">description</span> OpenAPI Spec
+            </span>
+          </div>
+          <div class="flex-grow p-4">
+            <textarea x-model="generateSpec" class="w-full h-full min-h-[380px] bg-transparent border-none resize-none focus:ring-0 text-primary-fixed-dim font-label-sm text-xs font-mono placeholder:text-primary-fixed-dim/30" placeholder="Paste your OpenAPI spec here (JSON or YAML)..."></textarea>
+          </div>
+          <div class="p-3 border-t border-primary-fixed-dim/30 bg-[#0b0e11] flex gap-3 flex-wrap">
+            <button @click="generateArtifact('client')" :disabled="streaming" class="brutalist-button px-4 py-2 text-xs flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px]">code</span> Client Code
+            </button>
+            <button @click="generateArtifact('docs')" :disabled="streaming" class="brutalist-button px-4 py-2 text-xs flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px]">menu_book</span> Docs
+            </button>
+            <button @click="generateArtifact('tests')" :disabled="streaming" class="brutalist-button px-4 py-2 text-xs flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px]">science</span> Tests
+            </button>
+          </div>
+        </div>
+
+        <!-- Output Pane -->
+        <div class="brutalist-card flex flex-col bg-[#1A2026]">
+          <div class="flex justify-between items-center px-4 py-2 border-b border-primary-fixed-dim/30 bg-[#323538]">
+            <span class="font-label-sm text-xs text-on-surface-variant uppercase">Stream Output</span>
+            <div class="flex gap-2">
+              <button @click="copyOutput()" class="px-2 py-1 text-[10px] uppercase font-label-sm border border-primary-fixed-dim text-primary-fixed-dim hover:bg-primary-fixed-dim hover:text-[#0b0e11]">Copy</button>
+              <button @click="exportPack()" class="px-2 py-1 text-[10px] uppercase font-label-sm border border-primary-fixed-dim text-primary-fixed-dim hover:bg-primary-fixed-dim hover:text-[#0b0e11]">Export Zip</button>
+            </div>
+          </div>
+          <div class="flex-grow p-4 bg-[#0b0e11] overflow-auto max-h-[460px]">
+            <template x-if="!generateOutput">
+              <div class="h-full flex flex-col items-center justify-center text-center p-8 text-on-surface-variant">
+                <span class="material-symbols-outlined text-4xl text-primary-fixed-dim/50 mb-2">auto_awesome</span>
+                <p class="font-label-sm text-xs uppercase tracking-wider">Select an artifact type to start streaming</p>
+              </div>
+            </template>
+            <pre x-show="generateOutput" class="text-primary-fixed-dim font-label-sm text-xs whitespace-pre-wrap font-mono" x-text="generateOutput"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: CONNECTORS & TEMPLATES ==================== -->
+    <div x-show="tab === 'connectors'" class="flex flex-col gap-10">
+      <header class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
+        <div>
+          <h1 class="font-headline-xl text-3xl text-on-surface">Connectors</h1>
+          <p class="font-body-md text-sm text-on-surface-variant">Save named OpenAPI specs as reusable pipeline components.</p>
+        </div>
+      </header>
+
+      <section class="flex flex-col gap-4">
+        <div class="flex items-center gap-3 border-b border-primary-fixed-dim/20 pb-2">
+          <h2 class="font-headline-lg text-2xl text-on-surface">Browse Built-in Templates</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <template x-for="tpl in templates" :key="tpl.id">
+            <div class="brutalist-card p-5 flex flex-col justify-between gap-3 bg-[#111417]">
+              <div>
+                <div class="flex justify-between items-start mb-1">
+                  <h3 class="font-bold text-on-surface text-base" x-text="tpl.name"></h3>
+                  <span class="font-label-sm text-[10px] text-primary-fixed-dim border border-primary-fixed-dim/50 px-1.5 py-0.5 uppercase" x-text="tpl.category || 'API'"></span>
+                </div>
+                <p class="font-body-md text-xs text-on-surface-variant" x-text="tpl.description"></p>
+              </div>
+              <button @click="useTemplate(tpl.id)" class="w-full brutalist-button py-2 text-xs uppercase tracking-wider">
+                Use Template
+              </button>
+            </div>
+          </template>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <h2 class="font-headline-lg text-xl text-on-surface border-b border-primary-fixed-dim/20 pb-2">Import from Codebase</h2>
+        <div class="brutalist-card p-6 bg-[#111417]">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input x-model="scanDirectory" class="w-full bg-[#0b0e11] border border-outline-variant text-on-surface font-label-sm text-xs px-4 py-3 focus:outline-none focus:border-primary-fixed-dim" placeholder="Absolute path to your project directory (e.g. /home/project)..." type="text"/>
+            <button @click="scanDirectory()" class="brutalist-button px-8 py-3 text-xs flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-[16px]">search</span> Scan
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <h2 class="font-headline-lg text-xl text-on-surface border-b border-primary-fixed-dim/20 pb-2">Saved Connectors</h2>
+        <template x-if="connectors.length === 0">
+          <div class="brutalist-card p-12 flex flex-col items-center justify-center text-center bg-[#0b0e11]">
+            <span class="material-symbols-outlined text-4xl text-outline-variant mb-2">power_off</span>
+            <h3 class="font-headline-lg text-lg text-on-surface mb-1">No connectors yet</h3>
+            <p class="font-body-md text-xs text-on-surface-variant max-w-sm">Use a template above or import specs from your repository.</p>
+          </div>
+        </template>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" x-show="connectors.length > 0">
+          <template x-for="c in connectors" :key="c.id">
+            <div class="brutalist-card p-5 flex flex-col justify-between gap-3 bg-[#111417]">
+              <div>
+                <h3 class="font-bold text-on-surface text-base mb-1" x-text="c.name"></h3>
+                <span class="font-label-sm text-[10px] text-on-surface-variant" x-text="'Saved: ' + new Date(c.created_at).toLocaleDateString()"></span>
+              </div>
+              <div class="flex gap-2">
+                <button @click="generateSpec = c.spec; tab = 'generate'" class="flex-grow brutalist-button py-1.5 text-xs">Load Spec</button>
+                <button @click="deleteConnector(c.id)" class="px-3 py-1.5 border border-error text-error hover:bg-error hover:text-[#0b0e11] font-label-sm text-xs uppercase">Delete</button>
+              </div>
+            </div>
+          </template>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 4: RECIPES ==================== -->
+    <div x-show="tab === 'recipes'" class="flex flex-col gap-8">
+      <header>
+        <h1 class="font-headline-xl text-3xl text-on-surface mb-1 flex items-center gap-3">
+          <span class="material-symbols-outlined text-primary-fixed-dim">integration_instructions</span> Integration Recipes
+        </h1>
+        <p class="text-on-surface-variant text-sm border-l-2 border-primary-fixed-dim pl-3">
+          Wire N connectors into an AI-generated pipeline with live mock dry-run support.
+        </p>
+      </header>
+
+      <div class="brutalist-card p-6 bg-[#111417]">
+        <div class="flex justify-between items-center border-b border-primary-fixed-dim/30 pb-3 mb-6">
+          <h2 class="font-label-sm text-xs text-primary-fixed-dim uppercase tracking-wider">Pipeline Connectors (MIN 2)</h2>
+        </div>
+        <div class="flex flex-col gap-4 mb-6">
+          <template x-for="(slot, idx) in recipeConnectorIds" :key="idx">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 flex items-center justify-center border border-primary-fixed-dim bg-[#1d2023] text-primary-fixed-dim font-label-sm text-xs font-bold shrink-0" x-text="idx + 1"></div>
+              <select x-model="recipeConnectorIds[idx]" class="w-full bg-[#0b0e11] border border-outline-variant text-on-surface p-2.5 font-label-sm text-xs focus:outline-none focus:border-primary-fixed-dim">
+                <option value="">-- Select connector --</option>
+                <template x-for="conn in connectors" :key="conn.id">
+                  <option :value="conn.id" x-text="conn.name"></option>
+                </template>
+              </select>
+              <button @click="removeRecipeConnector(idx)" x-show="recipeConnectorIds.length > 2" class="p-2 border border-outline-variant hover:border-error text-error">
+                <span class="material-symbols-outlined text-base">close</span>
+              </button>
+            </div>
+          </template>
+        </div>
+        <button @click="addRecipeConnector()" class="border border-dashed border-primary-fixed-dim/50 text-primary-fixed-dim hover:bg-primary-fixed-dim/10 px-4 py-2 font-label-sm text-xs w-full mb-6 flex items-center justify-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px]">add</span> Add Connector Node
+        </button>
+        <div class="flex justify-end pt-4 border-t border-primary-fixed-dim/30">
+          <button @click="generateRecipe()" :disabled="streaming" class="brutalist-button px-6 py-3 text-xs flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px]">build</span> Generate Recipe
+          </button>
+        </div>
+      </div>
+
+      <!-- Streaming Recipe Output Block -->
+      <div x-show="recipeOutput" class="brutalist-card p-6 bg-[#0b0e11]">
+        <h3 class="font-label-sm text-xs text-primary-fixed-dim uppercase mb-3">Generated Recipe Output</h3>
+        <pre class="text-primary-fixed-dim font-label-sm text-xs whitespace-pre-wrap font-mono" x-text="recipeOutput"></pre>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 5: API DIFF ==================== -->
+    <div x-show="tab === 'diff'" class="flex flex-col gap-6">
+      <header class="flex flex-col gap-1">
+        <h1 class="font-headline-xl text-3xl text-on-surface">API Diff &amp; Breaking Change Detector</h1>
+        <p class="text-on-surface-variant text-sm">Paste two versions of an OpenAPI spec to analyze schema alterations.</p>
+      </header>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 min-h-[460px]">
+        <div class="brutalist-card flex flex-col bg-[#1A2026]">
+          <div class="px-4 py-2 border-b border-primary-fixed-dim/30 bg-[#323538] font-label-sm text-xs text-on-surface uppercase">Spec v1 (Old)</div>
+          <div class="flex-grow p-4">
+            <textarea x-model="diffSpecOld" class="w-full h-full min-h-[320px] bg-transparent border-none resize-none focus:ring-0 text-primary-fixed-dim font-label-sm text-xs font-mono placeholder:text-primary-fixed-dim/30" placeholder="Paste old OpenAPI spec..."></textarea>
+          </div>
+        </div>
+        <div class="brutalist-card flex flex-col bg-[#1A2026]">
+          <div class="px-4 py-2 border-b border-primary-fixed-dim/30 bg-[#323538] font-label-sm text-xs text-primary-fixed-dim uppercase font-bold">Spec v2 (New)</div>
+          <div class="flex-grow p-4">
+            <textarea x-model="diffSpecNew" class="w-full h-full min-h-[320px] bg-transparent border-none resize-none focus:ring-0 text-primary-fixed-dim font-label-sm text-xs font-mono placeholder:text-primary-fixed-dim/30" placeholder="Paste new OpenAPI spec..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-start">
+        <button @click="runDiff()" :disabled="streaming" class="brutalist-button px-8 py-3 text-xs flex items-center gap-2">
+          <span class="material-symbols-outlined text-[18px]">youtube_searched_for</span> Analyse Changes
+        </button>
+      </div>
+
+      <div x-show="diffOutput" class="brutalist-card p-6 bg-[#0b0e11] mt-4">
+        <h3 class="font-label-sm text-xs text-primary-fixed-dim uppercase mb-3">Diff Report</h3>
+        <pre class="text-primary-fixed-dim font-label-sm text-xs whitespace-pre-wrap font-mono" x-text="diffOutput"></pre>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="w-full py-4 px-6 flex flex-col md:flex-row justify-between items-center bg-[#0b0e11] border-t-2 border-primary-fixed-dim mt-auto">
+    <div class="font-headline-lg text-sm text-primary-fixed-dim uppercase">CONNECTAI</div>
+    <div class="font-label-sm text-xs text-on-surface-variant">© 2026 CONNECTAI // BUILT FOR DEVELOPERS</div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

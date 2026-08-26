@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConnectAI — Smart API Integration & AI-Ready Connectivity</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script src="app.js"></script>
+</head>
+<body x-data="appData()" x-init="init()">
+
+  <div class="layout">
+
+    <!-- ── Sidebar ─────────────────────────────────────────────────── -->
+    <nav class="sidebar">
+      <div class="logo">
+        <span class="logo-mark">⚡</span>
+        <span>ConnectAI</span>
+      </div>
+      <div class="logo-sub">AI-Ready Connectivity Framework</div>
+
+      <div class="nav-group">
+        <button class="tab-btn" :class="{ active: tab === 'home' }" @click="goTo('home')">
+          <span class="tab-icon">🏠</span> Home
+        </button>
+        <button class="tab-btn" :class="{ active: tab === 'generate' }" @click="goTo('generate')">
+          <span class="tab-icon">⚡</span> Generate
+        </button>
+        <button class="tab-btn" :class="{ active: tab === 'connectors' }" @click="goTo('connectors')">
+          <span class="tab-icon">🔌</span> Connectors
+          <span class="count-badge" x-show="connectors.length" x-text="connectors.length"></span>
+        </button>
+        <button class="tab-btn" :class="{ active: tab === 'recipes' }" @click="goTo('recipes')">
+          <span class="tab-icon">🔗</span> Recipes
+          <span class="count-badge" x-show="recipes.length" x-text="recipes.length"></span>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="powered-badge">Built with IBM Bob</div>
+      </div>
+    </nav>
+
+    <!-- ── Main content ────────────────────────────────────────────── -->
+    <main class="content">
+
+      <!-- ── Home / Dashboard panel ─────────────────────────────────── -->
+      <section x-show="tab === 'home'">
+        <div class="hero">
+          <h1>Smart API Integration, generated in seconds.</h1>
+          <p class="hero-sub">Paste an OpenAPI spec. Get a working client, docs, and tests — then wire two APIs together automatically.</p>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-value" x-text="connectors.length"></div>
+            <div class="stat-label">Saved Connectors</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" x-text="recipes.length"></div>
+            <div class="stat-label">Integration Recipes</div>
+          </div>
+          <div class="stat-card stat-card-accent">
+            <div class="stat-value">3</div>
+            <div class="stat-label">Artifacts per API<br><span class="stat-sub">code · docs · tests</span></div>
+          </div>
+        </div>
+
+        <div class="action-grid">
+          <button class="action-card" @click="goTo('generate')">
+            <div class="action-icon">⚡</div>
+            <div class="action-title">Generate Artifacts</div>
+            <div class="action-desc">Paste a spec and stream out client code, docs, or tests.</div>
+          </button>
+          <button class="action-card" @click="goTo('connectors')">
+            <div class="action-icon">🔌</div>
+            <div class="action-title">Manage Connectors</div>
+            <div class="action-desc">Save APIs as reusable, named connectors.</div>
+          </button>
+          <button class="action-card" @click="goTo('recipes')">
+            <div class="action-icon">🔗</div>
+            <div class="action-title">Build a Recipe</div>
+            <div class="action-desc">Wire two saved connectors together automatically.</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- ── Generate panel ──────────────────────────────────────── -->
+      <section x-show="tab === 'generate'">
+        <div class="section-head">
+          <h2>Generate Artifacts</h2>
+          <p class="hint">Paste an OpenAPI spec (JSON or YAML) and stream client code, docs, or tests.</p>
+        </div>
+
+        <textarea
+          class="spec-input"
+          x-model="generateSpec"
+          placeholder="Paste your OpenAPI spec here…"
+          rows="12"
+        ></textarea>
+
+        <div class="button-row">
+          <button class="btn" :class="{ 'btn-loading': streaming && lastGenType === 'client' }" :disabled="streaming" @click="generateArtifact('client')">
+            Client Code
+          </button>
+          <button class="btn" :class="{ 'btn-loading': streaming && lastGenType === 'docs' }" :disabled="streaming" @click="generateArtifact('docs')">
+            Docs
+          </button>
+          <button class="btn" :class="{ 'btn-loading': streaming && lastGenType === 'tests' }" :disabled="streaming" @click="generateArtifact('tests')">
+            Tests
+          </button>
+          <span class="streaming-label" x-show="streaming">
+            <span class="pulse-dot"></span> Generating…
+          </span>
+        </div>
+
+        <template x-if="generateError">
+          <p class="error-msg" x-text="generateError"></p>
+        </template>
+
+        <div class="output-wrap" x-show="generateOutput">
+          <div class="output-toolbar">
+            <span class="output-label" x-text="lastGenType"></span>
+            <button class="copy-btn" @click="copyText(generateOutput, 'generate')">
+              <span x-text="copiedKey === 'generate' ? '✓ Copied' : '📋 Copy'"></span>
+            </button>
+          </div>
+          <pre class="output" x-text="generateOutput"></pre>
+        </div>
+      </section>
+
+      <!-- ── Connectors panel ─────────────────────────────────────── -->
+      <section x-show="tab === 'connectors'">
+        <div class="section-head">
+          <h2>Saved Connectors</h2>
+          <p class="hint">Give an OpenAPI spec a name and save it as a reusable connector.</p>
+        </div>
+
+        <div class="form-card">
+          <div class="form-group">
+            <label class="field-label">Connector name</label>
+            <input
+              class="name-input"
+              type="text"
+              x-model="connectorName"
+              placeholder="e.g. Stripe, Slack, Internal Orders API"
+            />
+          </div>
+
+          <label class="field-label">OpenAPI spec</label>
+          <textarea
+            class="spec-input"
+            x-model="connectorSpec"
+            placeholder="Paste the OpenAPI spec for this connector…"
+            rows="8"
+          ></textarea>
+
+          <template x-if="connectorError">
+            <p class="error-msg" x-text="connectorError"></p>
+          </template>
+
+          <div class="button-row">
+            <button class="btn btn-primary" @click="saveConnector()">+ Save Connector</button>
+          </div>
+        </div>
+
+        <h3 class="section-subtitle">Saved Connectors (<span x-text="connectors.length"></span>)</h3>
+
+        <template x-if="connectors.length === 0">
+          <p class="empty-state">No connectors saved yet — save your first one above.</p>
+        </template>
+
+        <div class="connector-grid">
+          <template x-for="c in connectors" :key="c.id">
+            <div class="connector-card">
+              <div class="connector-card-top">
+                <span class="connector-name" x-text="c.name"></span>
+                <button class="btn-danger-icon" @click="deleteConnector(c.id)" title="Delete">✕</button>
+              </div>
+              <span class="connector-date" x-text="c.created_at"></span>
+            </div>
+          </template>
+        </div>
+      </section>
+
+      <!-- ── Recipes panel ────────────────────────────────────────── -->
+      <section x-show="tab === 'recipes'">
+        <div class="section-head">
+          <h2>Integration Recipes</h2>
+          <p class="hint">Pick two saved connectors and generate the integration glue code between them.</p>
+        </div>
+
+        <div class="form-card">
+          <div class="recipe-selects">
+            <div class="form-group">
+              <label class="field-label">Connector A (source)</label>
+              <select class="select-input" x-model="recipeConnectorAId">
+                <option value="">— select —</option>
+                <template x-for="c in connectors" :key="c.id">
+                  <option :value="c.id" x-text="c.name"></option>
+                </template>
+              </select>
+            </div>
+            <div class="recipe-arrow">→</div>
+            <div class="form-group">
+              <label class="field-label">Connector B (target)</label>
+              <select class="select-input" x-model="recipeConnectorBId">
+                <option value="">— select —</option>
+                <template x-for="c in connectors" :key="c.id">
+                  <option :value="c.id" x-text="c.name"></option>
+                </template>
+              </select>
+            </div>
+          </div>
+
+          <template x-if="connectors.length < 2">
+            <p class="hint">You need at least 2 saved connectors to build a recipe.</p>
+          </template>
+
+          <template x-if="recipeError">
+            <p class="error-msg" x-text="recipeError"></p>
+          </template>
+
+          <div class="button-row">
+            <button
+              class="btn btn-primary"
+              :disabled="streaming || !recipeConnectorAId || !recipeConnectorBId"
+              @click="generateRecipe()"
+            >
+              🔧 Generate Recipe
+            </button>
+            <span class="streaming-label" x-show="streaming">
+              <span class="pulse-dot"></span> Generating…
+            </span>
+          </div>
+
+          <div class="output-wrap" x-show="recipeOutput">
+            <div class="output-toolbar">
+              <span class="output-label">recipe</span>
+              <button class="copy-btn" @click="copyText(recipeOutput, 'recipe')">
+                <span x-text="copiedKey === 'recipe' ? '✓ Copied' : '📋 Copy'"></span>
+              </button>
+            </div>
+            <pre class="output" x-text="recipeOutput"></pre>
+          </div>
+        </div>
+
+        <h3 class="section-subtitle">Saved Recipes (<span x-text="recipes.length"></span>)</h3>
+
+        <template x-if="recipes.length === 0">
+          <p class="empty-state">No recipes generated yet.</p>
+        </template>
+
+        <div class="recipe-list">
+          <template x-for="r in recipes" :key="r.id">
+            <div class="recipe-item">
+              <div class="recipe-header">
+                <span class="recipe-title">
+                  <span x-text="r.connector_a"></span>
+                  <span class="recipe-arrow-inline">→</span>
+                  <span x-text="r.connector_b"></span>
+                </span>
+                <span class="connector-date" x-text="r.created_at"></span>
+              </div>
+              <pre class="output output-sm" x-text="r.output"></pre>
+            </div>
+          </template>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+</body>
+</html>
