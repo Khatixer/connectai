@@ -1,0 +1,49 @@
+# Technology Used – IBM Bob
+
+Our entire ConnectAI codebase—from the initial `server.js` scaffold through the final passing test suite—was developed inside IBM Bob using its **Plan, Agent (Code), and Ask modes** throughout the project lifecycle. Bob was used not simply for code generation, but as an AI-assisted development environment for planning, implementation, debugging, iterative enhancement, testing, and validation.
+
+## Phase 1 — Planning (Plan Mode)
+
+Development began by asking IBM Bob to plan a **Node.js + Express** application consisting of a server, code-generation module, and HTML/CSS/JavaScript frontend. The initial objective was to transform OpenAPI specifications into generated client code, documentation, tests, and cross-API integration recipes.
+
+Bob used its `create-plan` capability and first invoked an **explore subagent** to inspect the existing workspace, including checking for files such as `package.json`, `server.js`, and `lib/`, ensuring that the implementation plan was grounded in the actual repository state. Where requirements were ambiguous, Bob used `ask_followup_question` to obtain clarification before implementation. It then produced a structured six-part plan covering project scaffolding, the SQLite layer, code generation, the Express server, frontend markup/CSS, and frontend logic. Progress was tracked through Bob's todo-list workflow.
+
+## Phase 2 — Implementation (Agent/Code Mode)
+
+The implementation was carried out through Bob's **Agent/Code mode**, with the team reviewing and approving file operations and terminal commands. Bob used capabilities such as `write_file`, `apply_diff`, and `execute_command` to create, modify, install, and test project components directly within the development workspace.
+
+A key example of iterative engineering occurred during database implementation. The initial `better-sqlite3` approach failed because of native compilation issues on the Windows development environment. Bob investigated alternatives including `prebuild-install`, `@journeyapps/sqlcipher`, and `knex` with `sqlite3`, observing the resulting installation/build failures through terminal execution. It ultimately converged on **`sql.js`**, a pure-JavaScript SQLite implementation that avoided the native compilation dependency. This demonstrated Bob's ability to participate in an actual diagnose–test–adapt development loop rather than producing a one-shot implementation.
+
+## Phase 3 — Model Iteration (Ask + Code Modes)
+
+After achieving an end-to-end working application, IBM Bob was used to iterate on the AI provider implementation. The team successively requested changes from **OpenAI to Anthropic and then to Gemini**, with the implementation updated through Bob's development workflow.
+
+For each transition, Bob handled the associated SDK changes, environment-variable updates, dependency installation/removal, code modifications, and endpoint verification. The server was re-tested after each provider change to confirm that the integration continued to function correctly. This provided a repeatable **change → implement → verify** workflow rather than relying on unvalidated configuration changes.
+
+## Phase 4 — Gated Enhancement Planning and Implementation
+
+Following review of the MVP, the team explicitly instructed Bob to **plan first and wait for approval before modifying the codebase**. Bob generated a dedicated `connectai-v2-enhancement-plan.md`, which the team then reviewed and edited. Bob subsequently used the revised plan as the implementation baseline.
+
+The resulting roadmap contained **14 tracked enhancements**, which were implemented and closed out systematically through Bob's workflow. These included session-based authentication and a landing page, a complete UI redesign, support for N-connector recipes, automatic discovery of existing project APIs using a codebase scanner and `chokidar` file watcher, a drag-and-drop recipe canvas, OpenAPI specification import by URL, an API template gallery, ZIP export using `jszip`, AI chat over loaded specifications, API diff and breaking-change detection, connector version history, shareable recipe links, live API health monitoring, and an AI-driven mock recipe runner.
+
+This phase demonstrated Bob's usefulness not only for implementation but also for **structured feature planning, task tracking, incremental execution, and controlled scope expansion**.
+
+## Phase 5 — Verification and Testing
+
+IBM Bob was used throughout verification rather than treating testing as a final step. It assisted in creating automated HTTP integration tests using **Jest and Supertest**, alongside dedicated tests for the database, health-monitoring, and codebase-scanning modules.
+
+The team executed the test suite directly through **Bob Shell** using commands such as `npm test` and `npx jest`, iterating on failures until the suite passed. Bob also assisted in resolving a Supertest module-resolution issue encountered during testing.
+
+Manual verification was performed through PowerShell and `curl` commands executed within Bob Shell. The authentication workflow was tested end-to-end, including unauthenticated access returning the expected `302/401` responses, authenticated requests returning `200`, and invalid credentials being rejected.
+
+## Approvals and Development Boundaries
+
+Human oversight was maintained throughout development. Auto-approval was configured only for project-scoped read, edit, execute, and subagent actions, with `outsideWorkspaceAllowed: false`. The team manually reviewed and approved the majority of file modifications and terminal operations.
+
+Bob's workspace guardrails also enforced boundaries around ignored files: it automatically refused attempts to write `.gitignore` and read `.env` because they matched configured ignore patterns. This provided an additional layer of protection around project configuration and secrets during development.
+
+## Conclusion
+
+IBM Bob served as the **AI-assisted development environment for the complete ConnectAI lifecycle**: repository exploration, structured planning, implementation, dependency management, debugging, model-provider iteration, feature expansion, testing, and verification. Its Plan, Agent, Ask, subagent, shell-execution, and approval workflows enabled rapid development while keeping architectural decisions, validation, and final acceptance under human control.
+
+Rather than using IBM Bob for a single generated output, the team used it as an integrated engineering partner throughout the progression from an initial scaffold to a tested, multi-feature full-stack product.

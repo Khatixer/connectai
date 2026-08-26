@@ -54,6 +54,8 @@ jest.mock('../lib/db', () => ({
   getRecipeById:           jest.fn().mockReturnValue(null),
   generateShareToken:      jest.fn().mockReturnValue('mock-token-uuid'),
   getRecipeByToken:        jest.fn().mockReturnValue(null),
+  createUser:              jest.fn(),
+  getUserByUsername:       jest.fn().mockReturnValue(null),
 }));
 
 // codegen — async generators that yield one chunk then stop
@@ -158,6 +160,37 @@ describe('POST /api/auth/login', () => {
   });
 });
 
+describe('POST /api/auth/signup', () => {
+
+  beforeEach(() => {
+    db.createUser.mockClear();
+  });
+
+  test('creates a user, starts a session, and never returns the password', async () => {
+    db.createUser.mockImplementationOnce((username, email, passwordHash, passwordSalt) => ({
+      id: 1, username, email, password_hash: passwordHash, password_salt: passwordSalt,
+    }));
+    const agent = request.agent(app);
+    const res = await agent.post('/api/auth/signup').send({
+      username: 'new-user', email: 'new@example.com', password: 'strong-password',
+    });
+    expect(res.status).toBe(201);
+    expect(res.body).toEqual({ ok: true, username: 'new-user' });
+    expect(db.createUser).toHaveBeenCalledWith(
+      'new-user', 'new@example.com', expect.any(String), expect.any(String)
+    );
+    expect((await agent.get('/app')).status).toBe(200);
+  });
+
+  test('rejects invalid signup details', async () => {
+    const res = await request(app).post('/api/auth/signup').send({
+      username: 'ab', email: 'not-an-email', password: 'short',
+    });
+    expect(res.status).toBe(400);
+    expect(db.createUser).not.toHaveBeenCalled();
+  });
+});
+
 describe('POST /api/auth/logout', () => {
 
   test('returns ok:true', async () => {
@@ -174,6 +207,20 @@ describe('POST /api/auth/logout', () => {
     const res = await agent
       .get('/api/connectors')
       .set('Accept', 'application/json');
+    expect(res.status).toBe(401);
+  });
+});
+
+describe('GET /api/auth/me', () => {
+  test('returns the current session username', async () => {
+    const agent = await loginAgent();
+    const res = await agent.get('/api/auth/me');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ username: 'admin' });
+  });
+
+  test('requires authentication', async () => {
+    const res = await request(app).get('/api/auth/me').set('Accept', 'application/json');
     expect(res.status).toBe(401);
   });
 });

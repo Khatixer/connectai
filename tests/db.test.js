@@ -13,6 +13,7 @@
 const path = require('path');
 const os   = require('os');
 const fs   = require('fs');
+const crypto = require('crypto');
 
 // Point DB at a temp file so tests are isolated from dev data
 const TMP_DB = path.join(os.tmpdir(), `connectai_test_${Date.now()}.db`);
@@ -49,6 +50,26 @@ afterAll(() => {
 // ════════════════════════════════════════════════════════════════════
 // CONNECTORS
 // ════════════════════════════════════════════════════════════════════
+
+describe('db — users', () => {
+
+  test('createUser persists account details and getUserByUsername retrieves them', () => {
+    const salt = crypto.randomBytes(16).toString('hex');
+    const hash = crypto.scryptSync('password-123', salt, 64).toString('hex');
+    const user = db.createUser('db-user', 'db@example.com', hash, salt);
+    expect(user.username).toBe('db-user');
+    expect(user.email).toBe('db@example.com');
+    expect(db.getUserByUsername('db-user')).toMatchObject({ username: 'db-user', email: 'db@example.com' });
+    expect(db.getUserByUsername('missing-user')).toBeNull();
+  });
+
+  test('users enforce unique usernames and email addresses', () => {
+    const salt = crypto.randomBytes(16).toString('hex');
+    const hash = crypto.scryptSync('password-123', salt, 64).toString('hex');
+    expect(() => db.createUser('db-user', 'other@example.com', hash, salt)).toThrow(/UNIQUE/i);
+    expect(() => db.createUser('other-user', 'db@example.com', hash, salt)).toThrow(/UNIQUE/i);
+  });
+});
 
 describe('db — connectors', () => {
 

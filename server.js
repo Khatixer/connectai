@@ -6,6 +6,7 @@ const path     = require('path');
 const fs       = require('fs');
 const express  = require('express');
 const session  = require('express-session');
+const crypto   = require('crypto');
 const JsZip    = require('jszip');
 const chokidar = require('chokidar');
 const db       = require('./lib/db');
@@ -65,19 +66,64 @@ app.get('/share/:tok', (_req, res) => res.sendFile(path.join(__dirname, 'public'
 
 // ── Auth endpoints ─────────────────────────────────────────────────────────────
 
+function validCredentials(username, password) {
+  return typeof username === 'string' && typeof password === 'string' &&
+    username.length >= 3 && username.length <= 50 && password.length >= 8;
+}
+
+function setAuthenticated(req, username) {
+  req.session.authenticated = true;
+  req.session.username = username;
+}
+
 app.post('/api/auth/login', (req, res) => {
-  const { username, password } = req.body;
+  const username = typeof req.body.username === 'string' ? req.body.username.trim() : '';
+  const password = typeof req.body.password === 'string' ? req.body.password : '';
   if (username === (process.env.ADMIN_USERNAME || 'admin') &&
       password === (process.env.ADMIN_PASSWORD || 'connectai')) {
-    req.session.authenticated = true;
-    req.session.username = username;
+    setAuthenticated(req, username);
     return res.json({ ok: true });
+  }
+  const user = typeof db.getUserByUsername === 'function' ? db.getUserByUsername(username) : null;
+  if (user) {
+    const passwordHash = crypto.scryptSync(password, user.password_salt, 64).toString('hex');
+    if (crypto.timingSafeEqual(Buffer.from(passwordHash, 'hex'), Buffer.from(user.password_hash, 'hex'))) {
+      setAuthenticated(req, user.username);
+      return res.json({ ok: true });
+    }
   }
   return res.status(401).json({ error: 'Invalid username or password.' });
 });
 
+app.post('/api/auth/signup', (req, res) => {
+  const username = typeof req.body.username === 'string' ? req.body.username.trim() : '';
+  const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+  const password = typeof req.body.password === 'string' ? req.body.password : '';
+  if (!validCredentials(username, password) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ error: 'Enter a valid username, email, and a password of at least 8 characters.' });
+  }
+  if (username.toLowerCase() === (process.env.ADMIN_USERNAME || 'admin').toLowerCase()) {
+    return res.status(409).json({ error: 'That username is reserved.' });
+  }
+  const passwordSalt = crypto.randomBytes(16).toString('hex');
+  const passwordHash = crypto.scryptSync(password, passwordSalt, 64).toString('hex');
+  try {
+    const user = db.createUser(username, email, passwordHash, passwordSalt);
+    setAuthenticated(req, user.username);
+    return res.status(201).json({ ok: true, username: user.username });
+  } catch (e) {
+    if (e.message && e.message.includes('UNIQUE constraint'))
+      return res.status(409).json({ error: 'That username or email is already registered.' });
+    throw e;
+  }
+});
+
 app.post('/api/auth/logout', (req, res) => {
   req.session.destroy(() => res.json({ ok: true }));
+});
+
+app.get('/api/auth/me', requireAuth, (req, res) => {
+  res.json({ username: req.session.username });
 });
 
 // ── Protected app page ─────────────────────────────────────────────────────────
@@ -114,12 +160,12 @@ app.post('/api/generate/:type', async (req, res) => {
 // CONNECTOR endpoints
 // ════════════════════════════════════════════════════════════════════════════════
 
-app.get('/api/connectors', (_req, res) => res.json(db.listConnectors()));
+app.get('/api/connectors', (req, res) => res.json(db.listConnectors(req.session.username)));
 
 app.post('/api/connectors', (req, res) => {
   const { name, spec } = req.body;
   if (!name || !spec) return res.status(400).json({ error: '"name" and "spec" are required.' });
-  try { res.status(201).json(db.saveConnector(name, spec)); }
+  try { res.status(201).json(db.saveConnector(name, spec, req.session.username)); }
   catch (e) {
     if (e.message && e.message.includes('UNIQUE constraint'))
       return res.status(409).json({ error: `Connector "${name}" already exists.` });
@@ -138,7 +184,7 @@ app.post('/api/connectors/scan', (req, res) => {
   const errors = [];
 
   for (const { name, spec } of found) {
-    try { db.saveConnector(name, spec); imported++; }
+    try { db.saveConnector(name, spec, req.session.username); imported++; }
     catch (e) {
       if (e.message && e.message.includes('UNIQUE constraint')) skipped++;
       else errors.push(`${name}: ${e.message}`);
@@ -164,6 +210,7 @@ app.post('/api/connectors/watch', (req, res) => {
   if (!directory) return res.status(400).json({ error: '"directory" is required.' });
 
   if (activeWatcher) { activeWatcher.close(); activeWatcher = null; }
+  const ownerUsername = req.session.username;
 
   activeWatcher = chokidar.watch(directory, { ignoreInitial: true, persistent: true });
   activeWatcher.on('add', filePath => {
@@ -172,7 +219,7 @@ app.post('/api/connectors/watch', (req, res) => {
     try {
       const content = fs.readFileSync(filePath, 'utf8');
       const name = path.basename(filePath, ext);
-      try { db.saveConnector(name, content); } catch {}
+      try { db.saveConnector(name, content, ownerUsername); } catch {}
       const msg = JSON.stringify({ event: 'added', name, filePath });
       watchClients.forEach(c => c.write(`data: ${msg}\n\n`));
     } catch {}
@@ -189,17 +236,17 @@ app.get('/api/connectors/watch/events', (req, res) => {
 
 // /:id routes — MUST come after all /connectors/fixed-path routes
 app.delete('/api/connectors/:id', (req, res) => {
-  db.deleteConnector(Number(req.params.id));
+  db.deleteConnector(Number(req.params.id), req.session.username);
   res.status(204).end();
 });
 
 // Version history
 app.get('/api/connectors/:id/versions', (req, res) => {
-  res.json(db.listConnectorVersions(Number(req.params.id)));
+  res.json(db.listConnectorVersions(Number(req.params.id), req.session.username));
 });
 
 app.post('/api/connectors/:id/versions/:vid/restore', (req, res) => {
-  const spec = db.restoreConnectorVersion(Number(req.params.id), Number(req.params.vid));
+  const spec = db.restoreConnectorVersion(Number(req.params.id), Number(req.params.vid), req.session.username);
   if (!spec) return res.status(404).json({ error: 'Version not found.' });
   res.json({ ok: true });
 });
@@ -208,14 +255,14 @@ app.post('/api/connectors/:id/versions/:vid/restore', (req, res) => {
 // RECIPE endpoints (N connectors)
 // ════════════════════════════════════════════════════════════════════════════════
 
-app.get('/api/recipes', (_req, res) => res.json(db.listRecipes()));
+app.get('/api/recipes', (req, res) => res.json(db.listRecipes(req.session.username)));
 
 app.post('/api/recipes', async (req, res) => {
   const { connectorIds } = req.body;
   if (!Array.isArray(connectorIds) || connectorIds.length < 2)
     return res.status(400).json({ error: '"connectorIds" must be an array with ≥ 2 IDs.' });
 
-  const connectors = connectorIds.map(id => db.getConnectorById(Number(id)));
+  const connectors = connectorIds.map(id => db.getConnectorById(Number(id), req.session.username));
   const missing = connectorIds.filter((id, i) => !connectors[i]);
   if (missing.length) return res.status(404).json({ error: `Connectors not found: ${missing.join(', ')}` });
 
@@ -226,23 +273,23 @@ app.post('/api/recipes', async (req, res) => {
       output += chunk;
       sseChunk(res, chunk);
     }
-    db.saveRecipe(connectors.map(c => c.name), output);
+    db.saveRecipe(connectors.map(c => c.name), output, req.session.username);
   } catch (e) { res.write(`data: [ERROR] ${e.message}\n\n`); }
   sseDone(res);
 });
 
 // Share recipe
 app.post('/api/recipes/:id/share', (req, res) => {
-  const recipe = db.getRecipeById(Number(req.params.id));
+  const recipe = db.getRecipeById(Number(req.params.id), req.session.username);
   if (!recipe) return res.status(404).json({ error: 'Recipe not found.' });
   let token = recipe.share_token;
-  if (!token) token = db.generateShareToken(Number(req.params.id));
+  if (!token) token = db.generateShareToken(Number(req.params.id), req.session.username);
   res.json({ token, url: `/share/${token}` });
 });
 
 // Dry run
 app.post('/api/recipes/:id/run', async (req, res) => {
-  const recipe = db.getRecipeById(Number(req.params.id));
+  const recipe = db.getRecipeById(Number(req.params.id), req.session.username);
   if (!recipe) return res.status(404).json({ error: 'Recipe not found.' });
   openSse(res);
   try { for await (const c of codegen.streamDryRun(recipe.output)) sseChunk(res, c); }
@@ -287,8 +334,8 @@ app.post('/api/chat', async (req, res) => {
 // HEALTH endpoint
 // ════════════════════════════════════════════════════════════════════════════════
 
-app.get('/api/health', async (_req, res) => {
-  const connectors = db.listConnectors();
+app.get('/api/health', async (req, res) => {
+  const connectors = db.listConnectors(req.session.username);
   openSse(res);
   try {
     for (const connector of connectors) {
@@ -338,7 +385,7 @@ app.post('/api/templates/:id/use', (req, res) => {
   const specPath = path.join(TEMPLATES_DIR, `${meta.id}.json`);
   const spec = fs.readFileSync(specPath, 'utf8');
   try {
-    const connector = db.saveConnector(meta.name, spec);
+    const connector = db.saveConnector(meta.name, spec, req.session.username);
     res.status(201).json(connector);
   } catch (e) {
     if (e.message && e.message.includes('UNIQUE constraint'))

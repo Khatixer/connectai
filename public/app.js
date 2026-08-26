@@ -10,6 +10,7 @@ window.appData = function () {
     },
 
     // ── Shared ────────────────────────────────────────────────────────────────
+    currentUser: '',
     tab: 'home',
     streaming: false,
     copiedKey: '',
@@ -74,12 +75,20 @@ window.appData = function () {
 
     async init() {
       await Promise.all([
+        this.loadCurrentUser(),
         this.loadConnectors(),
         this.loadRecipes(),
         this.loadTemplates(),
       ]);
       // Auto-refresh health every 30s when on home tab
       setInterval(() => { if (this.tab === 'home') this.loadHealth(); }, 30000);
+    },
+
+    async loadCurrentUser() {
+      try {
+        const r = await fetch('/api/auth/me');
+        if (r.ok) this.currentUser = (await r.json()).username;
+      } catch {}
     },
 
     // ═══════════════════════════════════════════════════════════════════════
@@ -296,12 +305,18 @@ window.appData = function () {
 
     // Dry run
     async dryRunRecipe(id) {
+      if (this.dryRunStreaming[id]) return;
       this.dryRunStreaming[id] = true;
       this.dryRunOutputs[id] = '';
       this.dryRunStreaming = { ...this.dryRunStreaming };
       try {
         const r = await fetch(`/api/recipes/${id}/run`, { method: 'POST' });
-        if (!r.ok) { this.dryRunOutputs[id] = '⚠ Error'; return; }
+        if (!r.ok) {
+          const error = await r.json().catch(() => ({}));
+          this.dryRunOutputs[id] = `Error: ${error.error || r.statusText}`;
+          this.dryRunOutputs = { ...this.dryRunOutputs };
+          return;
+        }
         await this._readSseStream(r, chunk => {
           this.dryRunOutputs[id] = (this.dryRunOutputs[id] || '') + chunk;
           this.dryRunOutputs = { ...this.dryRunOutputs };

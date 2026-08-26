@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sign In — ConnectAI</title>
+  <title>Access ConnectAI</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet"/>
@@ -24,7 +24,7 @@
       <span class="material-symbols-outlined text-[#00FF7F]" style="font-variation-settings: 'FILL' 1;">bolt</span>
       <h1 class="font-['Space_Grotesk'] text-2xl text-[#00FF7F] font-bold uppercase glow-text">ConnectAI</h1>
     </div>
-    <p class="text-[#b9cbb8] text-sm mb-8 text-center">Sign in to your workspace</p>
+    <p id="formIntro" class="text-[#b9cbb8] text-sm mb-8 text-center">Sign in to your workspace</p>
 
     <div id="errorMsg" class="hidden w-full bg-red-900/20 border border-red-500/50 text-red-400 p-3 mb-6 text-sm text-center"></div>
 
@@ -33,30 +33,49 @@
         <label for="username" class="text-xs font-bold text-[#b9cbb8] uppercase tracking-wider">Username</label>
         <input type="text" id="username" name="username" class="retro-input p-3 text-sm w-full" placeholder="Enter your username" required />
       </div>
+      <div id="emailField" class="hidden flex-col gap-1.5">
+        <label for="email" class="text-xs font-bold text-[#b9cbb8] uppercase tracking-wider">Email</label>
+        <input type="email" id="email" class="retro-input p-3 text-sm w-full" placeholder="you@example.com" />
+      </div>
       <div class="flex flex-col gap-1.5">
         <label for="password" class="text-xs font-bold text-[#b9cbb8] uppercase tracking-wider">Password</label>
         <input type="password" id="password" name="password" class="retro-input p-3 text-sm w-full" placeholder="Enter your password" required />
       </div>
       <button type="submit" class="retro-btn w-full p-4 mt-4 flex items-center justify-center gap-2">
-        Initialize Session <span class="material-symbols-outlined text-[18px]">login</span>
+        <span id="submitLabel">Initialize Session</span> <span class="material-symbols-outlined text-[18px]">login</span>
       </button>
     </form>
+
+    <button id="modeToggle" type="button" class="mt-6 text-xs text-[#b9cbb8] hover:text-[#00FF7F] transition-colors">Need an account? Sign up</button>
 
     <a href="/" class="mt-8 text-xs text-[#b9cbb8] hover:text-[#00FF7F] transition-colors">← Back to terminal</a>
   </div>
 
   <script>
+    let signupMode = false;
+    const emailField = document.getElementById('emailField');
+    const modeToggle = document.getElementById('modeToggle');
+    if (new URLSearchParams(window.location.search).get('signup') === '1') modeToggle.click();
+    modeToggle.addEventListener('click', () => {
+      signupMode = !signupMode;
+      emailField.classList.toggle('hidden', !signupMode);
+      emailField.classList.toggle('flex', signupMode);
+      document.getElementById('formIntro').textContent = signupMode ? 'Create your workspace account' : 'Sign in to your workspace';
+      document.getElementById('submitLabel').textContent = signupMode ? 'Create Account' : 'Initialize Session';
+      modeToggle.textContent = signupMode ? 'Already registered? Sign in' : 'Need an account? Sign up';
+    });
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const errorEl = document.getElementById('errorMsg');
       errorEl.classList.add('hidden');
       try {
-        const res = await fetch('/api/auth/login', {
+        const res = await fetch(signupMode ? '/api/auth/signup' : '/api/auth/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ 
-            username: document.getElementById('username').value, 
-            password: document.getElementById('password').value 
+            username: document.getElementById('username').value,
+            email: document.getElementById('email').value,
+            password: document.getElementById('password').value
           }),
         });
         if (res.ok) window.location.href = '/app';

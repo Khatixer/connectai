@@ -117,7 +117,7 @@
     <div class="flex items-center gap-4">
       <div class="flex items-center gap-2 px-3 py-1.5 border border-outline-variant bg-[#1d2023]">
         <span class="material-symbols-outlined text-[16px] text-primary-fixed-dim">person</span>
-        <span class="font-label-sm text-xs text-on-surface">Admin</span>
+        <span class="font-label-sm text-xs text-on-surface" x-text="currentUser || 'Account'"></span>
       </div>
       <button @click="logout()" class="font-label-sm text-xs text-on-surface-variant hover:text-error transition-colors uppercase">
         Sign out
@@ -367,6 +367,33 @@
         <h3 class="font-label-sm text-xs text-primary-fixed-dim uppercase mb-3">Generated Recipe Output</h3>
         <pre class="text-primary-fixed-dim font-label-sm text-xs whitespace-pre-wrap font-mono" x-text="recipeOutput"></pre>
       </div>
+
+      <section class="flex flex-col gap-4">
+        <h2 class="font-headline-lg text-xl text-on-surface border-b border-primary-fixed-dim/20 pb-2">Saved Recipes</h2>
+        <template x-if="recipes.length === 0">
+          <div class="brutalist-card p-8 text-center bg-[#0b0e11]">
+            <p class="text-on-surface-variant text-sm">Generate a recipe to enable a dry run.</p>
+          </div>
+        </template>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <template x-for="recipe in recipes" :key="recipe.id">
+            <article class="brutalist-card p-5 flex flex-col gap-4 bg-[#111417]">
+              <div>
+                <h3 class="font-headline-lg text-lg text-on-surface" x-text="recipe.connector_names.join(' + ')"></h3>
+                <p class="font-label-sm text-[10px] text-on-surface-variant mt-1" x-text="'Saved: ' + new Date(recipe.created_at).toLocaleString()"></p>
+              </div>
+              <div class="flex gap-2">
+                <button @click="dryRunRecipe(recipe.id)" :aria-busy="dryRunStreaming[recipe.id] ? 'true' : 'false'" class="brutalist-button px-4 py-2 text-xs flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[16px]">play_arrow</span>
+                  <span x-text="dryRunStreaming[recipe.id] ? 'Simulating...' : 'Dry Run'"></span>
+                </button>
+                <button @click="shareRecipe(recipe.id)" class="border border-outline-variant text-on-surface-variant hover:border-primary-fixed-dim hover:text-primary-fixed-dim px-4 py-2 font-label-sm text-xs">Share</button>
+              </div>
+              <pre x-show="dryRunOutputs[recipe.id]" class="border border-primary-fixed-dim/30 bg-[#0b0e11] p-4 text-primary-fixed-dim font-label-sm text-xs whitespace-pre-wrap font-mono" x-text="dryRunOutputs[recipe.id]"></pre>
+            </article>
+          </template>
+        </div>
+      </section>
     </div>
 
     <!-- ==================== TAB 5: API DIFF ==================== -->
